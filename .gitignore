@@ -9,3 +9,6 @@ node_modules/
 .DS_Store
 *.log
 *.tmp
+
+# Local backup files
+chaincode/industrialcoin/index_backup.js
