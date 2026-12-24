@@ -252,6 +252,47 @@ async StorePrivateDetails(ctx, poId) {
 
         return data.toString();
     }
+    // Retrieve public equipment transaction history
+    async GetEquipmentHistory(ctx, equipmentId) {
+
+        const equipmentData = await ctx.stub.getState(equipmentId);
+
+        if (!equipmentData || equipmentData.length === 0) {
+            throw new Error('Equipment does not exist');
+        }
+
+        const iterator = await ctx.stub.getHistoryForKey(equipmentId);
+        const history = [];
+
+        try {
+            while (true) {
+                const result = await iterator.next();
+
+                if (result.value) {
+                    const record = result.value;
+
+                    history.push({
+                        txId: record.tx_id,
+                        timestamp: record.timestamp,
+                        isDelete: record.is_delete,
+                        value: record.value && record.value.length > 0
+                            ? JSON.parse(record.value.toString('utf8'))
+                            : null
+                    });
+                }
+
+                if (result.done) {
+                    await iterator.close();
+                    break;
+                }
+            }
+        } catch (error) {
+            await iterator.close();
+            throw error;
+        }
+
+        return JSON.stringify(history);
+    }
 }
 
 module.exports = ProcurementContract;
