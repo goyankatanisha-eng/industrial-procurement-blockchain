@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equipment Management</title>
+<style>
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+body { margin: 0; background: #f3f5f9; color: #202b3c; }
+header { background: #14243a; color: white; padding: 22px 35px; }
+main { padding: 35px; }
+a { color: #16856b; text-decoration: none; }
+.card { background: white; padding: 25px; border-radius: 12px; margin-bottom: 25px; }
+input { padding: 12px; border: 1px solid #ddd; border-radius: 6px; width: 100%; margin: 8px 0 18px; }
+button { background: #14243a; color: white; border: 0; padding: 12px 22px; border-radius: 6px; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+th { color: #718096; }
+</style>
+</head>
+<body>
+<header>
+<h2>IndustrialChain | Equipment Management</h2>
+</header>
+<main>
+<p><a href="/">← Back to Dashboard</a></p>
+
+<div class="card">
+<h2>Register New Equipment</h2>
+<p>Register industrial equipment as a supplier (Org1).</p>
+<form>
+<label>Equipment ID</label>
+<input type="text" placeholder="Example: EQ004">
+<label>Equipment Name</label>
+<input type="text" placeholder="Enter equipment name">
+<label>Manufacturer</label>
+<input type="text" placeholder="Enter manufacturer">
+<label>Serial Number</label>
+<input type="text" placeholder="Enter serial number">
+<label>Manufacturing Year</label>
+<input type="number" placeholder="2026">
+<button type="button">Register Equipment</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Equipment Records</h2>
+<table>
+<tr><th>Equipment ID</th><th>Name</th><th>Owner</th><th>Status</th></tr>
+<tr><td>EQ001</td><td>Industrial Pump</td><td>Org2</td><td>Transferred</td></tr>
+<tr><td>EQ002</td><td>Industrial Motor</td><td>Org2</td><td>Transferred</td></tr>
+<tr><td>EQ003</td><td>Industrial Equipment</td><td>Org1</td><td>Inspection Rejected</td></tr>
+</table>
+</div>
+</main>
+</body>
+</html>

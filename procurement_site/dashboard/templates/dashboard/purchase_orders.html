@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Purchase Orders</title>
+<style>
+body { margin:0; background:#f3f5f9; color:#202b3c; font-family:Arial,sans-serif; }
+header { background:#14243a; color:white; padding:22px 35px; }
+main { padding:35px; }
+.card { background:white; padding:25px; border-radius:12px; margin:25px 0; }
+input, select { display:block; width:100%; padding:12px; margin:10px 0 18px; border:1px solid #ddd; border-radius:6px; box-sizing:border-box; }
+button { background:#14243a; color:white; padding:12px 22px; border:0; border-radius:6px; }
+table { width:100%; border-collapse:collapse; margin-top:20px; }
+th,td { padding:15px; text-align:left; border-bottom:1px solid #eee; }
+a { color:#16856b; text-decoration:none; }
+</style>
+</head>
+<body>
+<header><h2>IndustrialChain | Purchase Orders</h2></header>
+<main>
+<p><a href="/">← Back to Dashboard</a></p>
+
+<div class="card">
+<h2>Create Purchase Order</h2>
+<p>Purchase orders are created by the Buyer (Org2).</p>
+<form>
+<label>Purchase Order ID</label>
+<input type="text" placeholder="Example: PO003">
+
+<label>Equipment ID</label>
+<input type="text" placeholder="Example: EQ004">
+
+<label>Seller Organization</label>
+<select><option>Org1 - Supplier</option></select>
+
+<button type="button">Create Purchase Order</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Purchase Order Records</h2>
+<table>
+<tr><th>Order ID</th><th>Equipment ID</th><th>Buyer</th><th>Seller</th></tr>
+<tr><td>PO001</td><td>EQ001</td><td>Org2</td><td>Org1</td></tr>
+<tr><td>PO002</td><td>EQ002</td><td>Org2</td><td>Org1</td></tr>
+</table>
+</div>
+</main>
+</body>
+</html>

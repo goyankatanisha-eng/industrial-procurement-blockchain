@@ -270,7 +270,13 @@ app.post('/api/tokens/transfer', async (req, res, next) => {
         const { recipientId, amount } = req.body;
 
         const result = await withContract('industrialcoin', contract =>
-            contract.submitTransaction('Transfer', recipientId, String(amount))
+            contract.submitTransaction(
+                'Transfer',
+                recipientId === 'Org2_User1'
+                    ? 'x509::/C=US/ST=North Carolina/O=Hyperledger/OU=client/CN=user1::/C=UK/ST=Hampshire/L=Hursley/O=org2.example.com/CN=ca.org2.example.com'
+                    : recipientId,
+                String(amount)
+            )
         );
 
         res.json({ success: true, result: parseResult(result) });

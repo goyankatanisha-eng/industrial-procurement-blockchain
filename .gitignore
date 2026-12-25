@@ -12,3 +12,14 @@ node_modules/
 
 # Local backup files
 chaincode/industrialcoin/index_backup.js
+
+# Python and Django
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+staticfiles/
+
+# Local development
+.DS_Store

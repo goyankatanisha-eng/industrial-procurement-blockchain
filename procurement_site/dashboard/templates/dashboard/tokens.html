@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IndustrialCoin - IDC</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #f3f5f9; color: #172033; }
+        header { background: #111827; color: white; padding: 22px 30px; }
+        main { padding: 30px; }
+        .card { background: white; padding: 22px; border-radius: 12px; margin-bottom: 20px; }
+        .balance { font-size: 32px; font-weight: bold; color: #2563eb; }
+        input { padding: 11px; margin: 7px 0; width: 260px; }
+        button { padding: 11px 20px; background: #2563eb; color: white; border: 0; border-radius: 6px; cursor: pointer; }
+        a { color: #2563eb; text-decoration: none; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>IndustrialCoin (IDC)</h1>
+    <p>Blockchain-based digital token management</p>
+</header>
+<main>
+    <p><a href="/">← Back to Dashboard</a></p>
+
+    <div class="card">
+        <h2>Token Information</h2>
+        <p>Name: IndustrialCoin</p>
+        <p>Symbol: IDC</p>
+        <p>Total Supply: 3,000,000 IDC</p>
+        <p class="balance">Account Balance: <span id="balance">Loading...</span> IDC</p>
+    </div>
+
+    <div class="card">
+        <h2>Transfer IndustrialCoin</h2>
+        <form id="transferForm">
+            <input id="recipientId" type="text" placeholder="Recipient ID" required>
+            <br>
+            <input id="transferAmount" type="number" min="1" step="1" placeholder="Amount" required>
+            <br>
+            <button type="submit">Transfer Tokens</button>
+        </form>
+        <p id="transferMessage"></p>
+    </div>
+
+    <div class="card">
+        <h2>Mint IndustrialCoin</h2>
+        <p>Minting is restricted to the Org1 account.</p>
+        <input id="mintAmount" type="number" min="1" step="1" placeholder="Amount">
+        <br>
+        <button id="mintButton" type="button">Mint Tokens</button>
+        <p id="mintMessage"></p>
+    </div>
+
+    <div class="card">
+        <h2>Burn IndustrialCoin</h2>
+        <input id="burnAmount" type="number" min="1" step="1" placeholder="Amount">
+        <br>
+        <button id="burnButton" type="button">Burn Tokens</button>
+        <p id="burnMessage"></p>
+    </div>
+
+    <div class="card">
+        <h2>Approve Token Spending</h2>
+        <input id="spenderId" type="text" placeholder="Spender ID">
+        <br>
+        <input id="approveAmount" type="number" min="1" step="1" placeholder="Allowance Amount">
+        <br>
+        <button id="approveButton" type="button">Approve Spending</button>
+        <p id="approveMessage"></p>
+    </div>
+
+    <div class="card">
+        <h2>Check Token Allowance</h2>
+        <input id="allowanceOwnerId" type="text" placeholder="Owner ID">
+        <br>
+        <input id="allowanceSpenderId" type="text" placeholder="Spender ID">
+        <br>
+        <button id="allowanceButton" type="button">Check Allowance</button>
+        <p id="allowanceMessage"></p>
+    </div>
+
+    <div class="card">
+        <h2>Delegated Token Transfer</h2>
+        <p>Executed by the Org2 Admin account.</p>
+        <input id="delegatedOwnerId" type="text" placeholder="Token Owner ID">
+        <br>
+        <input id="delegatedRecipientId" type="text" placeholder="Recipient ID">
+        <br>
+        <input id="delegatedAmount" type="number" min="1" step="1" placeholder="Amount">
+        <br>
+        <button id="delegatedButton" type="button">Transfer on Behalf</button>
+        <p id="delegatedMessage"></p>
+    </div>
+
+</main>
+
+
+<script>
+const apiBase = "http://localhost:3000";
+
+async function request(url, body) {
+    const options = body ? {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body)
+    } : {};
+    const r = await fetch(apiBase + url, options);
+    const d = await r.json();
+    if (!r.ok || !d.success) throw new Error(d.error || "Request failed");
+    return d;
+}
+
+async function loadBalance() {
+    try {
+        const d = await request("/api/tokens/balance");
+        document.getElementById("balance").textContent = d.balance;
+    } catch(e) {
+        document.getElementById("balance").textContent = "Unable to load";
+    }
+}
+
+document.getElementById("transferForm").onsubmit = async function(e) {
+    e.preventDefault();
+    const message = document.getElementById("transferMessage");
+    try {
+        await request("/api/tokens/transfer", {
+            recipientId: document.getElementById("recipientId").value.trim(),
+            amount: document.getElementById("transferAmount").value
+        });
+        message.textContent = "Transfer successful!";
+        this.reset();
+        await loadBalance();
+    } catch(e) { message.textContent = "Transfer failed: " + e.message; }
+};
+
+async function tokenAction(action) {
+    const message = document.getElementById(action + "Message");
+    try {
+        const amount = document.getElementById(action + "Amount").value;
+        if (!amount || !Number.isInteger(Number(amount)) || Number(amount) <= 0)
+            throw new Error("Enter a valid whole-number amount.");
+        await request("/api/tokens/" + action, {amount});
+        message.textContent = action + " successful!";
+        document.getElementById(action + "Amount").value = "";
+        await loadBalance();
+    } catch(e) { message.textContent = action + " failed: " + e.message; }
+}
+
+document.getElementById("mintButton").onclick = () => tokenAction("mint");
+document.getElementById("burnButton").onclick = () => tokenAction("burn");
+
+document.getElementById("approveButton").onclick = async function() {
+    const m = document.getElementById("approveMessage");
+    try {
+        await request("/api/tokens/approve", {
+            spenderId: document.getElementById("spenderId").value.trim(),
+            amount: document.getElementById("approveAmount").value
+        });
+        m.textContent = "Spending approved successfully!";
+    } catch(e) { m.textContent = "Approval failed: " + e.message; }
+};
+
+document.getElementById("allowanceButton").onclick = async function() {
+    const m = document.getElementById("allowanceMessage");
+    try {
+        const ownerId = document.getElementById("allowanceOwnerId").value.trim();
+        const spenderId = document.getElementById("allowanceSpenderId").value.trim();
+        const q = new URLSearchParams({ownerId, spenderId});
+        const d = await request("/api/tokens/allowance?" + q);
+        m.textContent = "Approved allowance: " + d.allowance + " IDC";
+    } catch(e) { m.textContent = "Allowance check failed: " + e.message; }
+};
+
+document.getElementById("delegatedButton").onclick = async function() {
+    const m = document.getElementById("delegatedMessage");
+    try {
+        const ownerId = document.getElementById("delegatedOwnerId").value.trim();
+        const recipientId = document.getElementById("delegatedRecipientId").value.trim();
+        const amount = document.getElementById("delegatedAmount").value;
+        await request("/api/tokens/transfer-from", {ownerId, recipientId, amount});
+        m.textContent = "Delegated transfer successful!";
+        await loadBalance();
+    } catch(e) { m.textContent = "Delegated transfer failed: " + e.message; }
+};
+
+loadBalance();
+</script>
+
+</body>
+</html>
